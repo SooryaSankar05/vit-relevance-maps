@@ -1,5 +1,8 @@
 # ViT Relevance Maps
 
+[![tests](https://github.com/SooryaSankar05/vit-relevance-maps/actions/workflows/tests.yml/badge.svg)](https://github.com/SooryaSankar05/vit-relevance-maps/actions/workflows/tests.yml)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SooryaSankar05/vit-relevance-maps/blob/main/demo.ipynb)
+
 **Which pixels made a Vision Transformer choose its class?** This repository implements three explanation methods
 for a pretrained ViT from scratch in PyTorch, overlays the result on the input image, and checks with five
 quantitative tests that the maps are *correct*, not just plausible-looking.
@@ -22,6 +25,11 @@ Measured on ViT-B/16 (500 ImageNet-subset images) and confirmed on DeiT-S/16:
 | Anything ViT-specific to watch for? | **Yes.** Background "artifact tokens" in every image attract relevance but do not affect the prediction |
 
 ## Quick start
+
+**No install:** open [`demo.ipynb` in Colab](https://colab.research.google.com/github/SooryaSankar05/vit-relevance-maps/blob/main/demo.ipynb)
+and use *Run all*. It explains sample images, switches the target class, and lets you upload your own photo.
+
+**Locally:**
 
 ```bash
 pip install -r requirements.txt
@@ -214,6 +222,7 @@ the explanation method.
 
 ```
 explain.py               ViTExplainer (the three methods), overlay helpers and the CLI
+demo.ipynb               Colab demo: sample images, class switching, upload your own
 validate.py              tests 2–6 above; writes outputs/<model>/results.json and figures
 tests/test_correctness.py  test 1 (instrumentation checks)
 images/                  showcase images; sources and licences in images/SOURCES.md
