@@ -239,7 +239,8 @@ the explanation method.
 - **Faithfulness has no ground truth.** Deletion and insertion are standard proxies; they depend on the choice of
   baseline (mean colour, blur).
 - **Wrong predictions are explained as wrong.** The swimming golden retriever (`images/retriever_swim.jpg`) is
-  classified as an otter, and the map explains *otter*. That is the intended behaviour.
+  classified as an otter ([map](outputs/retriever_swim_vit_base_patch16_224_t360.png)), and the map explains *otter*.
+  That is the intended behaviour.
 
 ## Project structure
 
@@ -247,9 +248,11 @@ the explanation method.
 explain.py               ViTExplainer (the three methods), overlay helpers and the CLI
 demo.ipynb               Colab demo: sample images, class switching, upload your own
 validate.py              tests 2–6 above; writes outputs/<model>/results.json and figures
-tests/test_correctness.py  test 1 (instrumentation checks)
+tests/test_correctness.py  test 1: instrumentation checks, unsupported models, CLI errors
 images/                  showcase images; sources and licences in images/SOURCES.md
 outputs/                 showcase figures and validation results for ViT-B/16 and DeiT-S/16
+requirements.txt         pinned versions (tested with Python 3.12.10)
+.github/workflows/       runs the tests on every push (CPU, Ubuntu)
 ```
 
 ## References
