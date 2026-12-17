@@ -4,3 +4,4 @@ data/
 outputs/smoke/
 outputs/_*
 *.log
+.venv/
