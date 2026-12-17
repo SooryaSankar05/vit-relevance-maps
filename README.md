@@ -45,6 +45,7 @@ Each run writes a four-panel figure to `outputs/`: the input, then one overlay p
 To reproduce the validation numbers (Imagenette, a 10-class ImageNet subset, about 340 MB):
 
 ```bash
+mkdir -p data
 curl -L https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-320.tgz | tar -xz -C data
 python validate.py --n 500                                # ~13 min on an RTX 3050 Laptop GPU
 python validate.py --model deit_small_patch16_224 --n 200
@@ -82,8 +83,7 @@ token into the CLS token?".
   only if it moved information that increased the target score.
 - **Back to pixels.** The CLS row is reshaped to 14×14, upsampled bilinearly to 224×224, and overlaid on the
   exact centre crop the model saw.
-- **Other ViTs.** The number of prefix tokens is read from `model.num_prefix_tokens`, so models with
-  distillation tokens also work.
+- **Other ViTs.** The number of prefix tokens is read from `model.num_prefix_tokens` and skipped.
 
 ### Decisions and assumptions
 
@@ -93,8 +93,9 @@ token into the CLS token?".
   patches. Removing single pixels would test the upsampling, not the method.
 - **Perturbation baselines.** Deleted patches are set to the dataset-mean colour. Insertion starts from a heavily
   blurred copy of the image.
-- **Supported models.** Any timm ViT with `blocks[i].attn.attn_drop` and a CLS-token classifier: ViT, DeiT and
-  BEiT-style models. Models with a global-average-pool head would need the patch rows instead of the CLS row.
+- **Supported models.** timm ViTs whose classifier reads the CLS token alone (`global_pool="token"`), such as ViT
+  and DeiT. `explain.py` refuses models that average the patch tokens (e.g. BEiT) or add a distillation head
+  (distilled DeiT), because the CLS row would not explain their prediction.
 
 ## Validation
 
