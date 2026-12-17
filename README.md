@@ -124,7 +124,7 @@ Every claim below is therefore a measurement.
 
 ### 1. The instrumentation is exact (`tests/test_correctness.py`)
 
-Eight tests run on a randomly initialised model, so no download is needed:
+Eleven tests run on randomly initialised models, so no download is needed:
 - **Hooks are harmless:** the hooked model gives the same logits as the stock fused model (tolerance 1e-5).
 - **Attention is captured correctly:** each captured attention matrix is a valid softmax (rows sum to 1,
   non-negative), with one per block and the correct shape.
@@ -132,6 +132,8 @@ Eight tests run on a randomly initialised model, so no download is needed:
   `(f(A+εD) − f(A−εD)) / 2ε` with the autograd gradient, in float64 (relative tolerance 1e-4).
 - **Class behaviour:** class-specific methods change with the target class; rollout provably does not.
 - **Analytic case:** with uniform attention, rollout spreads relevance evenly.
+- **Unsupported models are refused:** BEiT and distilled DeiT do not classify from the CLS token alone, so
+  `ViTExplainer` raises an error instead of explaining the wrong thing; a missing image is a one-line CLI error.
 
 ### 2. Faithfulness: do the highlighted patches drive the prediction? (500 images)
 
