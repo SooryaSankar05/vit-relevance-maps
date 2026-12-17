@@ -1,8 +1,12 @@
-torch>=2.2
-torchvision>=0.17
-timm>=1.0
-numpy>=2.0
-scipy>=1.11
-matplotlib>=3.8
-pillow>=10
-pytest>=8
+# Tested with Python 3.12.10 on Windows 11 (RTX 3050 Laptop GPU, CUDA 12.4, and CPU only).
+# NVIDIA GPU: install torch/torchvision for your CUDA version from https://pytorch.org first
+# (e.g. pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124).
+# CPU only: this file is enough.
+torch==2.6.0
+torchvision==0.21.0
+timm==1.0.32
+numpy==2.5.4
+scipy==1.18.1
+matplotlib==3.11.2
+pillow==13.0.0
+pytest==9.2.0
