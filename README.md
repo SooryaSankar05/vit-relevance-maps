@@ -24,30 +24,50 @@ Measured on ViT-B/16 (500 ImageNet-subset images) and confirmed on DeiT-S/16:
 | Is plain attention rollout a valid explanation? | **No.** It is identical for every class and survives randomising the classifier (ρ = 1.00) |
 | Anything ViT-specific to watch for? | **Yes.** Background "artifact tokens" in every image attract relevance but do not affect the prediction |
 
-## Quick start
+## How to run
 
 **No install:** open [`demo.ipynb` in Colab](https://colab.research.google.com/github/SooryaSankar05/vit-relevance-maps/blob/main/demo.ipynb)
 and use *Run all*. It explains sample images, switches the target class, and lets you upload your own photo.
 
-**Locally:**
+**Locally.** Tested with **Python 3.12.10** on Windows 11, on an RTX 3050 Laptop GPU and on CPU only (i7-12700H).
+Linux and macOS were not tested. From the repository folder:
 
 ```bash
+# Windows (PowerShell; if it refuses to run Activate.ps1: Set-ExecutionPolicy -Scope Process Bypass)
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+# Linux / macOS
+python3.12 -m venv .venv
+source .venv/bin/activate
+
+# NVIDIA GPU (CUDA 12.4 build; for another CUDA version see pytorch.org)
+pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+# or CPU only, Windows or Linux (macOS: skip this line)
+pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+# then, in every case
 pip install -r requirements.txt
-pytest -q tests                                           # 8 correctness tests, ~5 s, no download needed
+```
+
+Run:
+
+```bash
+pytest -q tests                                           # 11 tests, ~15 s, random weights, no download needed
 
 python explain.py --image images/catdog.jpg               # explain the predicted class
 python explain.py --image images/catdog.jpg --target 273  # explain any ImageNet class (273 = dingo)
-python explain.py --image images/*.jpg --model deit_small_patch16_224   # any timm ViT
+python explain.py --image "images/*.jpg" --model deit_small_patch16_224   # any CLS-token timm ViT
 ```
 
-Each run writes a four-panel figure to `outputs/`: the input, then one overlay per method.
+Each run writes `outputs/<image>_<model>_t<class>.png`: the input, then one overlay per method. The first run
+downloads the model weights (about 330 MB); after that a run takes about 10 s per image on CPU.
 
 To reproduce the validation numbers (Imagenette, a 10-class ImageNet subset, about 340 MB):
 
 ```bash
-mkdir -p data
-curl -L https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-320.tgz | tar -xz -C data
-python validate.py --n 500                                # ~13 min on an RTX 3050 Laptop GPU
+mkdir data
+curl -L -o data/imagenette2-320.tgz https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-320.tgz   # Windows PowerShell: curl.exe
+tar -xzf data/imagenette2-320.tgz -C data
+python validate.py --n 500                                # ~13 min on an RTX 3050 Laptop GPU, ~2 h on CPU
 python validate.py --model deit_small_patch16_224 --n 200
 ```
 
