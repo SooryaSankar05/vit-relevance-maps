@@ -89,3 +89,11 @@ def test_rollout_identity_for_uniform_tokens():
     attn = [torch.full((1, 3, n, n), 1.0 / n) for _ in range(4)]
     rel = ex._rollout(attn)[0, 1:]
     assert torch.allclose(rel, rel[0].expand_as(rel), atol=1e-6)
+
+
+@pytest.mark.parametrize("name", ["beit_base_patch16_224", "deit_tiny_distilled_patch16_224"])
+def test_models_not_classifying_from_cls_are_rejected(name):
+    """BEiT averages the patch tokens and distilled DeiT averages two heads: the CLS row would explain the wrong thing."""
+    ViTExplainer(tiny())                                         # CLS-token ViT: accepted
+    with pytest.raises(ValueError, match="not supported"):
+        ViTExplainer(timm.create_model(name, pretrained=False, num_classes=10))

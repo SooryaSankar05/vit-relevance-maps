@@ -30,6 +30,12 @@ class ViTExplainer:
     the softmax attention of every block and the token features entering the last block's attention."""
 
     def __init__(self, model: torch.nn.Module):
+        # every method reads the CLS row, so the classifier must use the CLS token alone
+        pool = getattr(model, "global_pool", None)
+        if pool != "token" or hasattr(model, "head_dist"):
+            raise ValueError(f"{type(model).__name__} (global_pool={pool!r}"
+                             f"{', distillation head' if hasattr(model, 'head_dist') else ''}) is not supported: "
+                             "only ViTs that classify from the CLS token alone (global_pool='token', no head_dist)")
         self.model = model.eval()
         self.n_prefix = model.num_prefix_tokens          # CLS (+ distillation / register tokens)
         self.grid = model.patch_embed.grid_size           # (14, 14) for 224px / patch 16
