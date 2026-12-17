@@ -11,6 +11,7 @@ Usage
   python explain.py --image images/catdog.jpg --target 281  # explain "tabby cat"
 """
 import argparse
+import glob
 from pathlib import Path
 
 import matplotlib
@@ -143,10 +144,15 @@ def main():
     ap.add_argument("--target", type=int, default=None, help="ImageNet class index (default: top-1)")
     ap.add_argument("--out", default="outputs")
     args = ap.parse_args()
+    # Windows shells do not expand wildcards, so expand them here (a plain path is kept as is)
+    paths = [p for pattern in args.image for p in (sorted(glob.glob(pattern)) or [pattern])]
+    missing = [p for p in paths if not Path(p).is_file()]
+    if missing:
+        ap.error(f"image not found: {' '.join(missing)}")
 
     ex, transform, device = load(args.model)
     Path(args.out).mkdir(parents=True, exist_ok=True)
-    for path in args.image:
+    for path in paths:
         pil = Image.open(path).convert("RGB")
         x = transform(pil)[None].to(device)
         img = to_display(transform, pil)

@@ -97,3 +97,11 @@ def test_models_not_classifying_from_cls_are_rejected(name):
     ViTExplainer(tiny())                                         # CLS-token ViT: accepted
     with pytest.raises(ValueError, match="not supported"):
         ViTExplainer(timm.create_model(name, pretrained=False, num_classes=10))
+
+
+def test_cli_reports_a_missing_image(tmp_path):
+    """Wildcards are expanded by explain.py itself (Windows shells do not); no match is a one-line error."""
+    import subprocess
+    r = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "explain.py"),
+                        "--image", str(tmp_path / "*.jpg")], capture_output=True, text=True)
+    assert r.returncode == 2 and "image not found" in r.stderr and "Traceback" not in r.stderr
